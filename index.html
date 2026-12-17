@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYtv Player for Android TV</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#e6edf3; --muted:#9da7b3; --accent:#2f81f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:720px; margin:0 auto; padding:48px 24px; }
+  h1 { font-size:32px; margin:0 0 8px; }
+  h2 { font-size:20px; margin:40px 0 12px; }
+  p, li { color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-top:24px; }
+  .version { font-size:20px; color:var(--text); margin:0 0 4px; }
+  .button { display:inline-block; margin-top:16px; padding:14px 28px; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; text-decoration:none; }
+  .button:focus, .button:hover { outline:3px solid #fff; outline-offset:2px; }
+  code { font-size:13px; word-break:break-all; color:var(--text); }
+  ol { padding-left:22px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SKYtv Player for Android TV</h1>
+  <p>Download the latest version of the app for Android TV, Google TV and Fire TV.</p>
+
+  <section class="card" aria-live="polite">
+    <p class="version" id="version">Checking for the latest version…</p>
+    <p id="details"></p>
+    <a class="button" id="download" href="https://github.com/sky2135/skytv-updates/releases/latest">Download the app</a>
+    <p id="checksum"></p>
+  </section>
+
+  <h2>Install on Android TV or Google TV</h2>
+  <ol>
+    <li>Install the free <strong>Downloader</strong> app from the Play Store.</li>
+    <li>Open Downloader and enter this page's address.</li>
+    <li>Choose <strong>Download the app</strong>, then <strong>Install</strong>.</li>
+    <li>If asked, allow Downloader to install unknown apps.</li>
+  </ol>
+
+  <h2>Install on Fire TV</h2>
+  <ol>
+    <li>Install <strong>Downloader</strong> from the Amazon Appstore.</li>
+    <li>Go to Settings, My Fire TV, Developer options, and turn on <strong>Install unknown apps</strong> for Downloader.</li>
+    <li>Open Downloader, enter this page's address and choose <strong>Download the app</strong>.</li>
+  </ol>
+
+  <p>Once installed, the app checks for updates by itself.</p>
+</main>
+<script>
+  // Reads the same update feed the app uses, so this page always offers the current release.
+  const FEED = "https://raw.githubusercontent.com/sky2135/skytv-updates/main/latest.json";
+  const versionEl = document.getElementById("version");
+  const detailsEl = document.getElementById("details");
+  const checksumEl = document.getElementById("checksum");
+  const downloadEl = document.getElementById("download");
+  fetch(FEED, { cache: "no-store" })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(feed => {
+      const ok = typeof feed.apkUrl === "string" && feed.apkUrl.startsWith("https://github.com/sky2135/skytv-updates/releases/download/");
+      if (!ok) throw new Error("unexpected feed");
+      versionEl.textContent = "Version " + feed.versionName;
+      const mb = feed.apkBytes ? (feed.apkBytes / 1048576).toFixed(1) + " MB" : "";
+      const sdk = feed.minSdk ? "Needs Android API " + feed.minSdk + " or newer" : "";
+      detailsEl.textContent = [mb, sdk].filter(Boolean).join(" · ");
+      downloadEl.href = feed.apkUrl;
+      if (feed.sha256) checksumEl.innerHTML = "SHA-256: <code></code>", checksumEl.querySelector("code").textContent = feed.sha256;
+    })
+    .catch(() => {
+      versionEl.textContent = "Latest release";
+      detailsEl.textContent = "The version check did not load. The button opens the releases page instead.";
+    });
+</script>
+</body>
+</html>
