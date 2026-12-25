@@ -61,7 +61,9 @@
     .then(feed => {
       const ok = typeof feed.apkUrl === "string" && feed.apkUrl.startsWith("https://github.com/sky2135/skytv-updates/releases/download/");
       if (!ok) throw new Error("unexpected feed");
-      versionEl.textContent = "Version " + feed.versionName;
+      // "2.0-beta" reads "Beta 2.0", as in the app; "1.0.0-beta.23", how releases were named before, reads "Beta 23".
+      const beta = feed.versionName.match(/^(\d+(?:\.\d+)+)-beta$/) || feed.versionName.match(/beta\D?(\d+)/);
+      versionEl.textContent = beta ? "Beta " + beta[1] : "Version " + feed.versionName;
       const mb = feed.apkBytes ? (feed.apkBytes / 1048576).toFixed(1) + " MB" : "";
       const sdk = feed.minSdk ? "Needs Android API " + feed.minSdk + " or newer" : "";
       detailsEl.textContent = [mb, sdk].filter(Boolean).join(" · ");
